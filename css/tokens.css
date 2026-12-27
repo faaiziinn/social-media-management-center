@@ -1,0 +1,97 @@
+/* css/tokens.css
+ * Variabel desain. Semua warna, jarak, radius, dan tipografi berasal dari sini.
+ * Jangan menulis nilai warna langsung di file CSS lain.
+ *
+ * Tema diatur lewat atribut pada <html>: data-theme="dark|light"
+ * Aksen diatur lewat: data-accent="cyan|emerald|violet|amber"
+ */
+
+:root {
+  /* Tipografi */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+
+  /* Jarak */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  /* Gerak */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-mid: 220ms;
+
+  /* Warna dasar merek */
+  --midnight: #0b1220;
+  --midnight-soft: #111a2c;
+  --cyan: #22d3ee;
+  --emerald: #34d399;
+  --violet: #a78bfa;
+  --amber: #fbbf24;
+
+  /* Aksen default */
+  --accent: var(--cyan);
+  --accent-soft: rgba(34, 211, 238, 0.14);
+
+  /* Status */
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --info: #60a5fa;
+
+  /* Layout */
+  --header-h: 56px;
+  --sidebar-w: 260px;
+  --content-max: 1200px;
+}
+
+/* Aksen alternatif */
+[data-accent='emerald'] { --accent: var(--emerald); --accent-soft: rgba(52, 211, 153, 0.14); }
+[data-accent='violet']  { --accent: var(--violet);  --accent-soft: rgba(167, 139, 250, 0.16); }
+[data-accent='amber']   { --accent: var(--amber);   --accent-soft: rgba(251, 191, 36, 0.16); }
+
+/* Tema gelap (default) */
+[data-theme='dark'] {
+  --bg: var(--midnight);
+  --bg-elevated: var(--midnight-soft);
+  --surface: #16203a;
+  --surface-2: #1d2a47;
+  --border: rgba(148, 163, 184, 0.18);
+  --border-strong: rgba(148, 163, 184, 0.32);
+  --text: #e8eefc;
+  --text-muted: #9aa8c4;
+  --text-inverse: #0b1220;
+  --shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+  color-scheme: dark;
+}
+
+/* Tema terang */
+[data-theme='light'] {
+  --bg: #f5f7fb;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eef2f9;
+  --border: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.20);
+  --text: #0f172a;
+  --text-muted: #55627a;
+  --text-inverse: #ffffff;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  color-scheme: light;
+}

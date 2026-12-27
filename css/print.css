@@ -1,0 +1,47 @@
+/* css/print.css
+ * Gaya untuk mencetak laporan atau menyimpan sebagai PDF lewat dialog cetak.
+ * Hanya bagian laporan yang dicetak.
+ */
+
+@media print {
+  :root { color-scheme: light; }
+
+  body {
+    background: #ffffff;
+    color: #111827;
+  }
+
+  .sidebar,
+  .app-header,
+  .app-footer,
+  .offline-banner,
+  .update-banner,
+  .toast-stack,
+  .page-intro-actions,
+  .toolbar,
+  .card-actions,
+  .segmented,
+  .nav-badge,
+  dialog {
+    display: none !important;
+  }
+
+  .app-shell { display: block; }
+  .view { max-width: none; padding: 0; }
+  .page[hidden] { display: none !important; }
+
+  .card {
+    border: 1px solid #d1d5db;
+    box-shadow: none;
+    break-inside: avoid;
+    margin-bottom: 12px;
+  }
+
+  .table th { background: #f3f4f6; color: #111827; }
+  .table th,
+  .table td { border-bottom: 1px solid #d1d5db; color: #111827; }
+
+  a { color: #111827; text-decoration: none; }
+
+  @page { margin: 14mm; }
+}

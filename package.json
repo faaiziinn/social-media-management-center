@@ -1,0 +1,11 @@
+{
+  "name": "smic",
+  "version": "0.9.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "encrypt": "node scripts/encrypt-html.mjs",
+    "check": "for f in $(find js config -name '*.js'); do node --check \"$f\" || exit 1; done && node --check service-worker.js"
+  }
+}

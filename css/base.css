@@ -1,0 +1,77 @@
+/* css/base.css
+ * Reset ringan, elemen dasar, dan utilitas global.
+ * Layout ada di layout.css. Komponen ada di components.css.
+ */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* Atribut hidden harus selalu menang atas display di kelas komponen. */
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+  transition: background var(--dur-mid) var(--ease), color var(--dur-mid) var(--ease);
+}
+
+h1, h2, h3 { margin: 0 0 var(--space-2); line-height: 1.25; }
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-lg); }
+p { margin: 0 0 var(--space-3); }
+
+a { color: var(--accent); }
+
+.muted { color: var(--text-muted); }
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  color: var(--text);
+  z-index: 80;
+}
+.skip-link:focus { left: var(--space-2); top: var(--space-2); }
+
+/* Banner global di atas header */
+.offline-banner,
+.update-banner {
+  position: relative;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  padding-top: calc(var(--space-2) + env(safe-area-inset-top, 0px));
+  font-size: var(--text-sm);
+  border-bottom: 1px solid var(--border);
+}
+.offline-banner { background: rgba(251, 191, 36, 0.15); color: var(--warn); }
+.update-banner { background: var(--accent-soft); color: var(--text); justify-content: center; flex-wrap: wrap; }
+.offline-banner[hidden],
+.update-banner[hidden] { display: none; }
+
+.noscript {
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--danger);
+  color: var(--text-inverse);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

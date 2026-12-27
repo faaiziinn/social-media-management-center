@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halaman tidak ditemukan — SMIC</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="./css/main.css">
+</head>
+<body>
+  <main class="view">
+    <section class="card">
+      <h1>Halaman tidak ditemukan</h1>
+      <p class="muted">Alamat ini tidak ada. Anda akan diarahkan ke dashboard.</p>
+      <p><a class="btn btn-primary" id="home-link" href="./">Buka dashboard</a></p>
+    </section>
+  </main>
+  <script>
+    // GitHub Pages menyajikan 404.html untuk rute yang tidak dikenal.
+    // Arahkan kembali ke root aplikasi (segmen path pertama) dan pertahankan hash.
+    (function () {
+      var segments = location.pathname.split('/').filter(Boolean);
+      var root = '/' + (segments.length ? segments[0] + '/' : '');
+      var link = document.getElementById('home-link');
+      if (link) link.href = root + location.hash;
+      setTimeout(function () { location.replace(root + location.hash); }, 1200);
+    })();
+  </script>
+</body>
+</html>

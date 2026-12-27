@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark" data-accent="cyan">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SMIC — Social Media Management &amp; Intelligence Center</title>
+  <meta name="description" content="Pusat kendali untuk memantau, mengelola, dan menganalisis akun media sosial dari satu dashboard.">
+  <meta name="theme-color" content="#0B1220">
+
+  <!-- PWA: manifest dan ikon. Path relatif agar jalan di subfolder GitHub Pages. -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SMIC">
+
+  <link rel="stylesheet" href="./css/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <div id="offline-banner" class="offline-banner" role="status" hidden>
+    Anda sedang offline. Data lokal tetap tersedia, tetapi statistik tidak diperbarui.
+  </div>
+
+  <div id="update-banner" class="update-banner" role="status" hidden>
+    <span>Versi baru tersedia.</span>
+    <button id="update-reload" class="btn btn-sm btn-primary" type="button">Muat ulang</button>
+    <button id="update-dismiss" class="btn btn-sm btn-ghost" type="button">Nanti</button>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Backdrop untuk sidebar mobile -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- ============================ SIDEBAR ============================ -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-head">
+        <a class="brand" href="#/overview" aria-label="Buka dashboard">
+          <img class="brand-logo" src="./assets/icons/icon-192.png" alt="" width="30" height="30">
+          <span class="brand-text">
+            <strong>SMIC</strong>
+            <small>Intelligence Center</small>
+          </span>
+        </a>
+        <button class="icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Tutup menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <!-- Kelompok menu. Atribut data-target harus sama dengan data-page di konten.
+             Item tanpa halaman aktif diberi atribut disabled dan label fase. -->
+        <div class="nav-group">
+          <p class="nav-group-title">Utama</p>
+          <button class="nav-link" type="button" data-target="overview">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9zm0 7h6v-4H4v4zm10 0h6V11h-6v9zm0-16v4h6V4h-6z" fill="currentColor"/></svg>
+            <span class="nav-label">Dashboard</span>
+          </button>
+          <button class="nav-link" type="button" data-target="accounts">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-7 2-7 4v2h14v-2c0-2-3-4-7-4z" fill="currentColor"/></svg>
+            <span class="nav-label">Akun</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group-title">Analisis</p>
+          <button class="nav-link" type="button" data-target="analytics">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v-2H4v2zM6 17V9H9v8H6zm5 0V4h3v13h-3zm5 0v-6h3v6h-3z" fill="currentColor"/></svg>
+            <span class="nav-label">Analitik</span>
+          </button>
+          <button class="nav-link" type="button" data-target="audience">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3 3 0 100-6 3 3 0 000 6zm6 0a3 3 0 100-6 3 3 0 000 6zM3 19c0-2.2 2.7-4 6-4s6 1.8 6 4v1H3v-1zm13.5-3c2.5.3 4.5 1.7 4.5 3.4V20h-4v-1c0-1.1-.4-2.1-1.1-3h.6z" fill="currentColor"/></svg>
+            <span class="nav-label">Audiens</span>
+          </button>
+          <button class="nav-link" type="button" data-target="competitors">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z" fill="currentColor"/></svg>
+            <span class="nav-label">Kompetitor</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group-title">Konten</p>
+          <button class="nav-link" type="button" data-target="content">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5V4zm2 2v12h10V6H7zm2 2h6v2H9V8zm0 4h6v2H9v-2z" fill="currentColor"/></svg>
+            <span class="nav-label">Konten</span>
+          </button>
+          <button class="nav-link" type="button" data-target="calendar">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v2H5a2 2 0 00-2 2v12a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2h-2V3h-2v2H9V3H7zm12 8v8H5v-8h14z" fill="currentColor"/></svg>
+            <span class="nav-label">Kalender</span>
+          </button>
+          <button class="nav-link" type="button" data-target="media">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4V5zm2 2v7l3.5-3.5L13 14l2-2 3 3V7H6zm2 2a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" fill="currentColor"/></svg>
+            <span class="nav-label">Media</span>
+          </button>
+          <button class="nav-link" type="button" data-target="campaigns">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2l10 5V6L3 11zm12-5v12l4 2V4l-4 2z" fill="currentColor"/></svg>
+            <span class="nav-label">Kampanye</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group-title">AI</p>
+          <button class="nav-link" type="button" data-target="ai-assistant">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zM18 15l.9 2.6L21.5 18l-2.6.9L18 21.5l-.9-2.6L14.5 18l2.6-.9L18 15z" fill="currentColor"/></svg>
+            <span class="nav-label">Asisten konten</span>
+          </button>
+          <button class="nav-link" type="button" data-target="ai-trends" disabled>
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 3 6-7 3 2-7 9-4-3-4 4-3-3z" fill="currentColor"/></svg>
+            <span class="nav-label">Tren</span>
+            <span class="nav-lock">Fase 6</span>
+          </button>
+          <button class="nav-link" type="button" data-target="ai-consultant" disabled>
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a7 7 0 00-7 7c0 2.6 1.4 4.8 3.5 6v2.5L12 17l3.5 1.5V16c2.1-1.2 3.5-3.4 3.5-6a7 7 0 00-7-7z" fill="currentColor"/></svg>
+            <span class="nav-label">Konsultan</span>
+            <span class="nav-lock">Fase 6</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <p class="nav-group-title">Sistem</p>
+          <button class="nav-link" type="button" data-target="reports">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l4 4v16H6V2zm7 1.5V7h3.5L13 3.5zM8 11h8v2H8v-2zm0 4h8v2H8v-2z" fill="currentColor"/></svg>
+            <span class="nav-label">Laporan</span>
+          </button>
+          <button class="nav-link" type="button" data-target="notifications">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 00-5 5v3l-2 4h14l-2-4V8a5 5 0 00-5-5zm0 18a3 3 0 002.8-2H9.2a3 3 0 002.8 2z" fill="currentColor"/></svg>
+            <span class="nav-label">Notifikasi</span>
+            <span class="nav-lock nav-badge" id="nav-unread" hidden></span>
+          </button>
+          <button class="nav-link" type="button" data-target="backup">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zm1 5v4.6l3 1.8-.8 1.4L11 12.8V8h2z" fill="currentColor"/></svg>
+            <span class="nav-label">Backup</span>
+          </button>
+          <button class="nav-link" type="button" data-target="settings">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.4 5.6l1.7 1.3-1.9 3.3-2.1-.7a7.8 7.8 0 01-1.8 1l-.3 2.2h-3.9l-.3-2.2a7.8 7.8 0 01-1.8-1l-2.1.7-1.9-3.3 1.7-1.3a7.5 7.5 0 010-2.1L3.5 10l1.9-3.3 2.1.7a7.8 7.8 0 011.8-1l.3-2.2h3.9l.3 2.2c.6.3 1.2.6 1.8 1l2.1-.7 1.9 3.3-1.7 1.3c.1.7.1 1.4 0 2.1z" fill="currentColor"/></svg>
+            <span class="nav-label">Pengaturan</span>
+          </button>
+          <button class="nav-link nav-link-sub" type="button" data-target="uikit">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z" fill="currentColor"/></svg>
+            <span class="nav-label">Komponen UI</span>
+            <span class="nav-lock">Contoh</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <button class="btn btn-sm btn-primary sidebar-install" id="install-btn-sidebar" type="button" hidden>Pasang aplikasi</button>
+        <p class="sidebar-version">Versi <span data-app-version>—</span> · Data lokal</p>
+      </div>
+    </aside>
+
+    <!-- ============================= MAIN ============================= -->
+    <div class="main-area">
+      <header class="app-header">
+        <div class="header-left">
+          <button class="icon-btn" id="sidebar-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+          </button>
+          <div class="page-heading">
+            <p class="breadcrumb" id="breadcrumb">Utama</p>
+            <h1 class="page-title" id="page-title">Dashboard</h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="net-status" class="pill pill-ok" role="status">Online</span>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></g></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" fill="currentColor"/></svg>
+          </button>
+          <button class="btn btn-sm btn-primary" id="install-btn" type="button" hidden>Pasang</button>
+        </div>
+      </header>
+
+      <main class="view" id="main-content" tabindex="-1">
+
+        <!-- ---------------------- PAGE: OVERVIEW ---------------------- -->
+        <section class="page" data-page="overview" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Ringkasan semua akun</h2>
+              <p class="muted">Angka di bawah dihitung dari metrik harian yang Anda simpan. Data milik Anda, tersimpan di perangkat ini.</p>
+            </div>
+            <div class="page-intro-actions">
+              <div class="segmented" role="radiogroup" aria-label="Periode data" id="period-modes">
+                <button class="segmented-item" type="button" role="radio" aria-checked="false" data-period="1">Hari ini</button>
+                <button class="segmented-item" type="button" role="radio" aria-checked="false" data-period="7">7 hari</button>
+                <button class="segmented-item" type="button" role="radio" aria-checked="true" data-period="30">30 hari</button>
+                <button class="segmented-item" type="button" role="radio" aria-checked="false" data-period="90">90 hari</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-grid" id="stat-grid"></div>
+
+          <div class="split-grid">
+            <section class="card">
+              <div class="card-head">
+                <h3>Perkembangan</h3>
+                <span class="badge badge-neutral" id="chart-badge">Belum ada data</span>
+              </div>
+              <div class="chart-placeholder" id="follower-chart-wrap" aria-hidden="true">
+                <div class="chart-bars" id="follower-chart"></div>
+              </div>
+              <p class="muted small" id="follower-chart-caption">Perubahan followers per hari dari metrik yang Anda input.</p>
+            </section>
+
+            <section class="card">
+              <div class="card-head"><h3>Status sistem</h3></div>
+              <ul class="checklist" id="capability-list" aria-live="polite">
+                <li class="checklist-item muted">Memeriksa…</li>
+              </ul>
+            </section>
+          </div>
+
+          <section class="card empty-state" id="dashboard-empty">
+            <svg viewBox="0 0 24 24" class="empty-icon" aria-hidden="true"><path d="M4 7h16v10H4V7zm2 2v6h12V9H6z" fill="currentColor"/></svg>
+            <h3>Belum ada akun</h3>
+            <p class="muted">Tambahkan akun media sosial, lalu isi metrik harian. Kartu di atas akan terisi angka nyata.</p>
+            <button class="btn btn-primary" type="button" data-route="accounts">Tambah akun</button>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: ANALYTICS ---------------------- -->
+        <section class="page" data-page="analytics" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Analitik</h2>
+              <p class="muted">Semua angka dihitung dari metrik harian yang tersimpan di perangkat ini.</p>
+            </div>
+            <div class="segmented" role="radiogroup" aria-label="Periode analitik" id="analytics-period">
+              <button class="segmented-item" type="button" role="radio" aria-checked="false" data-days="7">7 hari</button>
+              <button class="segmented-item" type="button" role="radio" aria-checked="true" data-days="30">30 hari</button>
+              <button class="segmented-item" type="button" role="radio" aria-checked="false" data-days="90">90 hari</button>
+            </div>
+          </div>
+
+          <div class="stat-grid" id="analytics-kpis"></div>
+
+          <section class="card">
+            <div class="card-head"><h3>Followers</h3><span class="badge badge-neutral">Total semua akun</span></div>
+            <div class="chart-placeholder"><div class="chart-bars" id="analytics-chart"></div></div>
+            <p class="muted small" id="analytics-chart-caption">Memuat…</p>
+          </section>
+
+          <div class="split-grid">
+            <section class="card">
+              <div class="card-head"><h3>Per akun</h3></div>
+              <div id="analytics-accounts"></div>
+            </section>
+            <section class="card">
+              <div class="card-head"><h3>Per platform</h3></div>
+              <div id="analytics-platform"></div>
+            </section>
+          </div>
+
+          <div class="split-grid">
+            <section class="card">
+              <div class="card-head"><h3>Deteksi penurunan</h3><span class="badge badge-neutral">Ambang 30%</span></div>
+              <div id="analytics-anomalies" class="content-list"></div>
+            </section>
+            <section class="card">
+              <div class="card-head"><h3>Status konten</h3></div>
+              <div id="analytics-content"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ---------------------- PAGE: AUDIENCE ---------------------- -->
+        <section class="page" data-page="audience" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Audiens</h2>
+              <p class="muted">Pertumbuhan dan sebaran audiens dari data akun Anda. Data demografi memerlukan API platform.</p>
+            </div>
+            <div class="segmented" role="radiogroup" aria-label="Periode audiens" id="audience-period">
+              <button class="segmented-item" type="button" role="radio" aria-checked="false" data-days="7">7 hari</button>
+              <button class="segmented-item" type="button" role="radio" aria-checked="true" data-days="30">30 hari</button>
+              <button class="segmented-item" type="button" role="radio" aria-checked="false" data-days="90">90 hari</button>
+            </div>
+          </div>
+
+          <div class="stat-grid" id="audience-summary"></div>
+
+          <section class="card">
+            <div class="card-head"><h3>Followers per platform</h3></div>
+            <div id="audience-platform" class="hbar-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Followers per grup</h3></div>
+            <div id="audience-groups" class="hbar-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Data yang belum tersedia</h3><span class="badge badge-warn">Butuh API</span></div>
+            <div class="stat-grid" id="audience-unavailable"></div>
+            <p class="muted small">Kartu ini tidak menampilkan angka karena datanya tidak ada di perangkat. API resmi platform baru dihubungkan pada Fase 7.</p>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: COMPETITORS ---------------------- -->
+        <section class="page" data-page="competitors" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Kompetitor</h2>
+              <p class="muted">Angka publik yang Anda catat sendiri. Tidak ada API yang memberi statistik privat kompetitor.</p>
+            </div>
+            <button class="btn btn-primary" type="button" id="competitor-new">Tambah kompetitor</button>
+          </div>
+
+          <section class="card">
+            <div class="toolbar two-col-toolbar">
+              <label class="field toolbar-search">
+                <span class="field-label">Cari</span>
+                <input class="input" type="search" id="competitor-search" placeholder="Nama atau username" />
+              </label>
+              <label class="field">
+                <span class="field-label">Platform</span>
+                <select class="input" id="competitor-platform"></select>
+              </label>
+            </div>
+            <p class="muted small" id="competitor-summary">Memuat…</p>
+          </section>
+
+          <div class="content-list" id="competitor-list"></div>
+
+          <section class="card">
+            <div class="card-head"><h3>Perbandingan follower</h3><span class="badge badge-neutral">Data terakhir</span></div>
+            <div class="hbar-list" id="competitor-comparison"></div>
+            <p class="muted small">Akun Anda ditampilkan tanpa angka karena metrik akun ada di Dashboard dan Analitik. Angka kompetitor berasal dari snapshot terakhir.</p>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: CAMPAIGNS ---------------------- -->
+        <section class="page" data-page="campaigns" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Kampanye</h2>
+              <p class="muted">Tujuan, anggaran, biaya nyata, dan konten tertaut. Hasil dihitung dari data Anda.</p>
+            </div>
+            <button class="btn btn-primary" type="button" id="campaign-new">Kampanye baru</button>
+          </div>
+
+          <section class="card">
+            <div class="toolbar two-col-toolbar">
+              <label class="field">
+                <span class="field-label">Status</span>
+                <select class="input" id="campaign-filter"></select>
+              </label>
+              <p class="muted small" id="campaign-totals"></p>
+            </div>
+            <p class="muted small" id="campaign-summary">Memuat…</p>
+          </section>
+
+          <div class="content-list" id="campaign-list"></div>
+        </section>
+
+        <!-- ---------------------- PAGE: ASSISTANT ---------------------- -->
+        <section class="page" data-page="ai-assistant" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Asisten konten</h2>
+              <p class="muted">Perpustakaan prompt dan pengirim ke backend AI. Tanpa backend, prompt tetap dapat disalin.</p>
+            </div>
+            <div class="toolbar-actions">
+              <span class="badge" id="assistant-backend">Memuat…</span>
+              <button class="btn btn-primary" type="button" id="assistant-new">Prompt baru</button>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <section class="card">
+              <div class="card-head"><h3>Prompt tersimpan</h3></div>
+              <p class="muted small" id="assistant-prompt-summary">Memuat…</p>
+              <div class="content-list" id="assistant-prompt-list"></div>
+            </section>
+            <section class="card">
+              <div class="card-head"><h3>Susun prompt</h3></div>
+              <div id="assistant-builder"></div>
+              <div class="toolbar-actions" style="margin-top: var(--space-3);">
+                <button class="btn btn-ghost" type="button" id="assistant-copy">Salin prompt</button>
+                <button class="btn btn-primary" type="button" id="assistant-send">Kirim ke AI</button>
+              </div>
+              <div class="card" style="margin-top: var(--space-3);">
+                <div class="card-head"><h3>Hasil</h3></div>
+                <pre class="prompt-preview" id="assistant-result"></pre>
+              </div>
+            </section>
+          </div>
+
+          <section class="card">
+            <div class="card-head"><h3>Riwayat permintaan</h3></div>
+            <div id="assistant-history" class="content-list"></div>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: ACCOUNTS ---------------------- -->
+        <section class="page" data-page="accounts" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Akun media sosial</h2>
+              <p class="muted">Kelola akun, grup, label, status koneksi, dan metrik harian. Data tersimpan di perangkat ini.</p>
+            </div>
+            <div class="page-intro-actions">
+              <button class="btn btn-sm" type="button" id="groups-open">Kelola grup</button>
+              <button class="btn btn-sm btn-primary" type="button" id="account-new">Tambah akun</button>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="toolbar">
+              <label class="visually-hidden" for="account-search">Cari akun</label>
+              <input class="input" id="account-search" type="search" placeholder="Cari nama atau username" autocomplete="off">
+              <label class="visually-hidden" for="filter-platform">Filter platform</label>
+              <select class="input" id="filter-platform"></select>
+              <label class="visually-hidden" for="filter-group">Filter grup</label>
+              <select class="input" id="filter-group"></select>
+              <label class="visually-hidden" for="filter-status">Filter status</label>
+              <select class="input" id="filter-status"></select>
+            </div>
+            <p class="muted small" id="account-summary" aria-live="polite">Memuat…</p>
+            <div class="account-grid" id="account-list"></div>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: CONTENT ---------------------- -->
+        <section class="page" data-page="content" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Perpustakaan konten</h2>
+              <p class="muted">Draf, jadwal, dan konten terbit. Satu konten dapat ditujukan ke beberapa akun.</p>
+            </div>
+            <div class="page-intro-actions">
+              <button class="btn btn-sm btn-primary" type="button" id="content-new">Tambah konten</button>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="toolbar">
+              <label class="visually-hidden" for="content-search">Cari konten</label>
+              <input class="input" id="content-search" type="search" placeholder="Cari judul, caption, atau tag" autocomplete="off">
+              <label class="visually-hidden" for="content-filter-status">Filter status</label>
+              <select class="input" id="content-filter-status"></select>
+              <label class="visually-hidden" for="content-filter-type">Filter jenis</label>
+              <select class="input" id="content-filter-type"></select>
+              <label class="visually-hidden" for="content-sort">Urutkan</label>
+              <select class="input" id="content-sort">
+                <option value="updated">Terbaru diubah</option>
+                <option value="schedule">Jadwal terdekat</option>
+                <option value="title">Judul A–Z</option>
+              </select>
+            </div>
+            <p class="muted small" id="content-summary" aria-live="polite">Memuat…</p>
+            <div class="content-list" id="content-list"></div>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: CALENDAR ---------------------- -->
+        <section class="page" data-page="calendar" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Kalender editorial</h2>
+              <p class="muted">Seret kartu konten ke tanggal lain untuk mengubah jadwal.</p>
+            </div>
+            <div class="page-intro-actions">
+              <button class="btn btn-sm" type="button" id="cal-prev">‹ Sebelumnya</button>
+              <button class="btn btn-sm" type="button" id="cal-today">Bulan ini</button>
+              <button class="btn btn-sm" type="button" id="cal-next">Berikutnya ›</button>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="card-head">
+              <h3 id="cal-label">—</h3>
+              <span class="badge badge-neutral" id="cal-count">0 konten</span>
+            </div>
+            <div class="calendar" id="cal-grid"></div>
+            <p class="muted small">Klik tanggal untuk menambah konten pada tanggal itu. Seret kartu ke tanggal lain untuk memindahkannya.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Agenda bulan ini</h3></div>
+            <div id="cal-agenda" class="content-list"></div>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: BACKUP ---------------------- -->
+        <section class="page" data-page="backup" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Backup &amp; pemulihan</h2>
+              <p class="muted">Simpan seluruh data ke berkas di perangkat Anda. Pemulihan mengembalikan data dari berkas itu.</p>
+            </div>
+            <span class="badge badge-warn">Manual</span>
+          </div>
+
+          <section class="card">
+            <div class="card-head"><h3>Buat backup</h3><span class="badge badge-neutral" id="backup-count">—</span></div>
+            <p class="muted small">Isi: akun, grup, konten, jadwal, metrik, pengaturan, dan prompt AI. Riwayat backup tidak ikut.</p>
+            <label class="field">
+              <span class="field-label">Password enkripsi (opsional)</span>
+              <input class="input" id="backup-password" type="password" placeholder="Kosongkan untuk JSON biasa" autocomplete="new-password">
+              <small class="field-hint">Minimal 8 karakter. Tanpa password, berkas dapat dibaca siapa pun yang memegangnya.</small>
+            </label>
+            <div class="card-actions">
+              <button class="btn btn-primary" type="button" id="backup-download">Buat &amp; unduh backup</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Pulihkan dari berkas</h3></div>
+            <label class="field">
+              <span class="field-label">Berkas backup (.json)</span>
+              <input class="input" id="restore-file" type="file" accept="application/json,.json">
+            </label>
+            <div id="restore-preview" class="restore-preview" hidden></div>
+            <div class="segmented" role="radiogroup" aria-label="Mode pemulihan" id="restore-mode">
+              <button class="segmented-item" type="button" role="radio" aria-checked="true" data-mode="merge">Gabung (aman)</button>
+              <button class="segmented-item" type="button" role="radio" aria-checked="false" data-mode="replace">Ganti semua</button>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" type="button" id="restore-run" disabled>Pulihkan data</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Riwayat backup</h3><span class="badge badge-neutral" id="backup-history-count">0</span></div>
+            <div id="backup-history" class="content-list"></div>
+            <p class="muted small">Hanya metadata yang disimpan di sini. Berkas backup ada di perangkat Anda.</p>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: MEDIA ---------------------- -->
+        <section class="page" data-page="media" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Perpustakaan media</h2>
+              <p class="muted">Gambar, video, dan dokumen tersimpan di perangkat ini, bukan di server.</p>
+            </div>
+            <span class="badge badge-neutral" id="media-storage">—</span>
+          </div>
+
+          <section class="card">
+            <div class="card-head"><h3>Unggah berkas</h3></div>
+            <label class="field">
+              <span class="field-label">Pilih berkas</span>
+              <input class="input" id="media-input" type="file" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.csv">
+              <small class="field-hint">Maksimum 25 MB per berkas. Batas total mengikuti kuota browser.</small>
+            </label>
+          </section>
+
+          <section class="card">
+            <div class="toolbar two-col-toolbar">
+              <label class="visually-hidden" for="media-search">Cari berkas</label>
+              <input class="input" id="media-search" type="search" placeholder="Cari nama atau tag" autocomplete="off">
+              <label class="visually-hidden" for="media-filter-kind">Filter jenis</label>
+              <select class="input" id="media-filter-kind">
+                <option value="">Semua jenis</option>
+                <option value="image">Gambar</option>
+                <option value="video">Video</option>
+                <option value="audio">Audio</option>
+                <option value="document">Dokumen</option>
+              </select>
+            </div>
+            <p class="muted small" id="media-summary" aria-live="polite">Memuat…</p>
+            <div class="media-grid" id="media-grid"></div>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: REPORTS ---------------------- -->
+        <section class="page" data-page="reports" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Laporan</h2>
+              <p class="muted">Laporan dibuat dari data terbaru di perangkat Anda.</p>
+            </div>
+            <div class="page-intro-actions">
+              <button class="btn btn-sm" type="button" id="report-csv" disabled>Ekspor CSV</button>
+              <button class="btn btn-sm" type="button" id="report-print">Cetak</button>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="toolbar">
+              <label class="visually-hidden" for="report-type">Jenis laporan</label>
+              <select class="input" id="report-type"></select>
+              <div class="segmented" role="radiogroup" aria-label="Periode laporan" id="report-period">
+                <button class="segmented-item" type="button" role="radio" aria-checked="false" data-days="7">7 hari</button>
+                <button class="segmented-item" type="button" role="radio" aria-checked="true" data-days="30">30 hari</button>
+                <button class="segmented-item" type="button" role="radio" aria-checked="false" data-days="90">90 hari</button>
+              </div>
+              <button class="btn btn-primary" type="button" id="report-generate">Buat laporan</button>
+            </div>
+          </section>
+
+          <section class="card" id="report-output"></section>
+        </section>
+
+        <!-- ---------------------- PAGE: NOTIFICATIONS ---------------------- -->
+        <section class="page" data-page="notifications" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Notifikasi</h2>
+              <p class="muted">Dibuat dari data Anda: jadwal, akun bermasalah, metrik belum diisi, penurunan engagement.</p>
+            </div>
+            <div class="page-intro-actions">
+              <button class="btn btn-sm" type="button" id="notif-generate">Periksa sekarang</button>
+              <button class="btn btn-sm" type="button" id="notif-read-all">Tandai semua dibaca</button>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="segmented" role="radiogroup" aria-label="Filter notifikasi" id="notif-filter">
+              <button class="segmented-item" type="button" role="radio" aria-checked="true" data-filter="all">Semua</button>
+              <button class="segmented-item" type="button" role="radio" aria-checked="false" data-filter="unread">Belum dibaca</button>
+            </div>
+            <p class="muted small" id="notif-summary" aria-live="polite">Memuat…</p>
+            <div class="notif-list" id="notif-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Jenis notifikasi</h3></div>
+            <div class="form-grid" id="notif-prefs"></div>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: SETTINGS ---------------------- -->
+        <section class="page" data-page="settings" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Tampilan &amp; preferensi</h2>
+              <p class="muted">Pengaturan disimpan di perangkat ini dan langsung diterapkan.</p>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="card-head"><h3>Mode tema</h3></div>
+            <p class="muted small">Pilih gelap, terang, atau ikut pengaturan sistem.</p>
+            <div class="segmented" role="radiogroup" aria-label="Mode tema" id="theme-modes">
+              <button class="segmented-item" type="button" role="radio" aria-checked="false" data-theme-value="dark">Gelap</button>
+              <button class="segmented-item" type="button" role="radio" aria-checked="false" data-theme-value="light">Terang</button>
+              <button class="segmented-item" type="button" role="radio" aria-checked="false" data-theme-value="system">Sistem</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Warna aksen</h3></div>
+            <p class="muted small">Warna aksen dipakai pada tombol utama, tautan, dan grafik.</p>
+            <div class="swatch-row" role="radiogroup" aria-label="Warna aksen" id="accent-options"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Navigasi</h3></div>
+            <label class="switch-row" for="sidebar-collapse">
+              <span>
+                <strong>Ringkas sidebar di desktop</strong>
+                <small class="muted">Sembunyikan label menu dan tampilkan ikon saja.</small>
+              </span>
+              <input type="checkbox" id="sidebar-collapse" class="switch">
+            </label>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Status fitur</h3></div>
+            <p class="muted small">Fitur yang belum aktif tidak ditampilkan di menu sebagai tombol yang bisa dipakai.</p>
+            <ul class="checklist" id="feature-list"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Koneksi platform</h3><span class="badge badge-warn">Fase 7</span></div>
+            <p class="muted small">OAuth ke platform resmi memerlukan persetujuan developer platform. Belum ada yang terhubung.</p>
+            <div id="connector-list" class="content-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h3>Database lokal</h3>
+              <span class="badge badge-neutral" id="db-badge">Memeriksa…</span>
+            </div>
+            <p class="muted small">IndexedDB menyimpan akun, konten, jadwal, dan metrik di perangkat ini.</p>
+            <dl class="def-list">
+              <dt>Status</dt><dd id="db-status">Memeriksa…</dd>
+              <dt>Versi skema</dt><dd id="db-version">—</dd>
+              <dt>Jumlah store</dt><dd id="db-stores">—</dd>
+              <dt>Total record</dt><dd id="db-records">—</dd>
+              <dt>Pemakaian</dt><dd id="db-size">—</dd>
+            </dl>
+            <div class="card-actions">
+              <button class="btn btn-sm" type="button" id="db-test">Uji tulis &amp; baca</button>
+              <button class="btn btn-sm btn-ghost" type="button" id="db-refresh">Muat ulang statistik</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Tentang aplikasi</h3></div>
+            <dl class="def-list">
+              <dt>Versi</dt><dd data-app-version>—</dd>
+              <dt>Penyimpanan</dt><dd>IndexedDB (lokal) — belum aktif</dd>
+              <dt>Mode</dt><dd id="settings-mode">tab browser</dd>
+              <dt>Rahasia</dt><dd>Tidak ada API key di frontend</dd>
+            </dl>
+            <div class="card-actions">
+              <button class="btn btn-sm" type="button" id="clear-prefs">Atur ulang preferensi tampilan</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- ---------------------- PAGE: UI KIT ---------------------- -->
+        <section class="page" data-page="uikit" hidden>
+          <div class="page-intro">
+            <div>
+              <h2>Komponen UI</h2>
+              <p class="muted">Halaman contoh untuk menguji komponen. Bukan data aplikasi.</p>
+            </div>
+            <span class="badge badge-warn">DEMO</span>
+          </div>
+
+          <section class="card">
+            <div class="card-head"><h3>Tombol</h3></div>
+            <div class="row-wrap">
+              <button class="btn btn-primary" type="button">Utama</button>
+              <button class="btn" type="button">Biasa</button>
+              <button class="btn btn-ghost" type="button">Tanpa latar</button>
+              <button class="btn btn-danger" type="button">Bahaya</button>
+              <button class="btn" type="button" disabled>Nonaktif</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Badge</h3></div>
+            <div class="row-wrap">
+              <span class="badge badge-neutral">Netral</span>
+              <span class="badge badge-ok">Selesai</span>
+              <span class="badge badge-warn">Menunggu</span>
+              <span class="badge badge-danger">Gagal</span>
+              <span class="badge badge-info">Info</span>
+              <span class="badge badge-accent">Demo</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Tabel</h3><span class="badge badge-neutral">3 baris</span></div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr><th>Nama</th><th>Platform</th><th class="num">Followers</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Akun contoh A</td><td>Instagram</td><td class="num">—</td><td><span class="badge badge-neutral">Demo</span></td></tr>
+                  <tr><td>Akun contoh B</td><td>YouTube</td><td class="num">—</td><td><span class="badge badge-neutral">Demo</span></td></tr>
+                  <tr><td>Akun contoh C</td><td>TikTok</td><td class="num">—</td><td><span class="badge badge-neutral">Demo</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted small">Angka kosong ditampilkan sebagai “—”, bukan 0.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Notifikasi &amp; dialog</h3></div>
+            <div class="row-wrap">
+              <button class="btn btn-sm" type="button" data-toast="ok">Toast berhasil</button>
+              <button class="btn btn-sm" type="button" data-toast="warn">Toast peringatan</button>
+              <button class="btn btn-sm" type="button" data-toast="error">Toast error</button>
+              <button class="btn btn-sm" type="button" id="open-modal">Buka modal</button>
+              <button class="btn btn-sm" type="button" id="open-confirm">Dialog konfirmasi</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Formulir</h3></div>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label">Nama akun</span>
+                <input class="input" type="text" placeholder="Contoh: Instagram Brand">
+                <small class="field-hint">Nama ini hanya tersimpan di perangkat Anda.</small>
+              </label>
+              <label class="field">
+                <span class="field-label">Platform</span>
+                <select class="input" id="platform-select"></select>
+              </label>
+              <label class="field">
+                <span class="field-label">Catatan</span>
+                <textarea class="input" rows="3" placeholder="Catatan internal"></textarea>
+              </label>
+              <label class="field">
+                <span class="field-label">Kesalahan contoh</span>
+                <input class="input is-invalid" type="text" value="nilai tidak valid" aria-invalid="true">
+                <small class="field-error">Nilai ini wajib berupa angka.</small>
+              </label>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Menu dropdown</h3></div>
+            <div class="dropdown" id="demo-dropdown">
+              <button class="btn btn-sm" type="button" aria-haspopup="menu" aria-expanded="false" data-dropdown-trigger>Aksi</button>
+              <div class="dropdown-menu" role="menu" hidden>
+                <button class="dropdown-item" role="menuitem" type="button" data-dropdown-close>Duplikat</button>
+                <button class="dropdown-item" role="menuitem" type="button" data-dropdown-close>Arsipkan</button>
+                <button class="dropdown-item is-danger" role="menuitem" type="button" data-dropdown-close>Hapus</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h3>Keadaan khusus</h3></div>
+            <div class="state-grid">
+              <div class="state-box"><p class="state-title">Memuat</p><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line w-70"></div></div>
+              <div class="state-box"><p class="state-title">Kosong</p><p class="muted small">Belum ada data untuk ditampilkan.</p></div>
+              <div class="state-box"><p class="state-title">Error</p><p class="small text-danger">Gagal memuat data. Coba lagi.</p></div>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span><span class="muted">Versi</span> <span data-app-version>—</span></span>
+        <span class="muted">Data lokal. Tanpa rahasia di frontend.</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+  <dialog class="modal" id="modal-root" aria-labelledby="modal-title"></dialog>
+
+  <noscript>
+    <p class="noscript">Aplikasi ini memerlukan JavaScript. Aktifkan JavaScript di browser Anda.</p>
+  </noscript>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
