@@ -41,7 +41,7 @@ export const BASE_PATH = (() => {
 })();
 
 /** Alamat backend AI/OAuth. Kosong = fitur Lapis B nonaktif. */
-export const BACKEND_URL = '';
+export const BACKEND_URL = 'https://smic-ai-worker.faizienuchiha522.workers.dev';
 
 /** Batas waktu permintaan jaringan (ms). */
 export const REQUEST_TIMEOUT_MS = 20000;
@@ -54,7 +54,7 @@ export const FEATURES = {
   router: true,           // aktif di Fase 4
   database: true,         // aktif di Fase 4
   analytics: true,        // aktif di Fase 5 (dari metrik tersimpan)
-  ai: false,              // aktif di Fase 6 (butuh BACKEND_URL)
+  ai: true,              // aktif di Fase 6 (butuh BACKEND_URL)
   apiConnectors: false,   // aktif di Fase 7 (butuh izin platform)
   backup: true,           // aktif di Fase 8 (manual, ekspor/impor)
   reports: true,          // aktif di Fase 5c
